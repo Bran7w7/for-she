@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Para Bryana 🌷</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #0d0508;
+      --p-dark:    #a83858;
+      --p-mid:     #cc607a;
+      --p-light:   #ec98aa;
+      --p-pale:    #fad0d8;
+      --stem:      #2d4a2a;
+      --leaf:      #3d6438;
+      --leaf2:     #527048;
+      --gold:      #c9a04a;
+      --gold-glow: rgba(201,160,74,0.35);
+      --cream:     #fdf6f0;
+      --brown:     #3d2020;
+      --muted:     #7a4848;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* ─────────── SCENE 1 – BLOOM ─────────── */
+    #s1 {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 20;
+      transition: opacity 1.6s ease;
+      overflow: hidden;
+    }
+    #s1.out { opacity: 0; pointer-events: none; }
+
+    /* Radial glow that grows with the tulip */
+    .bg-radial {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 55% 45% at 50% 58%,
+        rgba(140,50,80,.28) 0%, transparent 70%);
+      opacity: 0;
+      animation: fadeIn 2.4s ease forwards 2.6s;
+    }
+
+    /* Floating dust particles (JS-generated) */
+    .dust {
+      position: absolute; border-radius: 50%;
+      pointer-events: none; background: var(--gold);
+      animation: dustFloat var(--dur) ease-in-out infinite var(--dl);
+    }
+    @keyframes dustFloat {
+      0%   { opacity:0; transform: translateY(0) scale(.5); }
+      40%  { opacity:.7; }
+      100% { opacity:0; transform: translateY(-90px) scale(1.2); }
+    }
+
+    /* Stars */
+    .star {
+      position: absolute; border-radius: 50%; background: #fff;
+      animation: twinkle var(--d,3s) ease-in-out infinite var(--dl,0s);
+    }
+    @keyframes twinkle {
+      0%,100%{opacity:0; transform:scale(.5);}
+      50%{opacity:var(--op,.5); transform:scale(1);}
+    }
+
+    /* ── Tulip SVG ── */
+    .tulip-wrap {
+      position: relative;
+      width: min(220px, 52vw);
+      aspect-ratio: 200/390;
+      margin-bottom: 12px;
+    }
+
+    .tulip-svg { width: 100%; height: 100%; overflow: visible; }
+
+    /* Stem: draw via stroke-dashoffset */
+    .stem-path {
+      stroke-dasharray: 210;
+      stroke-dashoffset: 210;
+      animation: drawStroke 1.2s cubic-bezier(.4,0,.2,1) forwards .3s;
+    }
+    @keyframes drawStroke { to { stroke-dashoffset: 0; } }
+
+    /* Leaves: scale from attachment point */
+    .leaf-l {
+      transform-origin: 100px 285px;
+      transform: scale(0); opacity: 0;
+      animation: leafPop .6s cubic-bezier(.34,1.56,.64,1) forwards 1.4s;
+    }
+    .leaf-r {
+      transform-origin: 100px 258px;
+      transform: scale(0); opacity: 0;
+      animation: leafPop .6s cubic-bezier(.34,1.56,.64,1) forwards 1.65s;
+    }
+    @keyframes leafPop {
+      0%   {opacity:0; transform:scale(0);}
+      60%  {opacity:1;}
+      80%  {transform:scale(1.06);}
+      100% {opacity:1; transform:scale(1);}
+    }
+
+    /* Petals: bloom from receptacle */
+    .pg {
+      transform-origin: 100px 228px;
+      transform: scale(.1);
+      opacity: 0;
+      animation: petalBloom .95s cubic-bezier(.34,1.25,.64,1) forwards;
+    }
+    .pd1{animation-delay:1.95s;} .pd2{animation-delay:2.1s;}
+    .pd3{animation-delay:2.05s;} .pd4{animation-delay:2.28s;}
+    .pd5{animation-delay:2.35s;}
+
+    @keyframes petalBloom {
+      0%   {opacity:0; transform:scale(.1);}
+      35%  {opacity:1;}
+      70%  {transform:scale(1.06);}
+      100% {opacity:1; transform:scale(1);}
+    }
+
+    /* Stamen */
+    .stamen-g { opacity:0; animation: fadeIn .5s ease forwards 3.0s; }
+
+    /* Glow around the bloom */
+    .bloom-halo {
+      position: absolute;
+      width: 160%; padding-bottom: 160%;
+      top: 20%; left: 50%; transform: translateX(-50%);
+      background: radial-gradient(circle, rgba(235,140,165,.22) 0%, transparent 65%);
+      border-radius: 50%;
+      opacity: 0;
+      animation: fadeIn 1.4s ease forwards 2.8s;
+      pointer-events: none;
+    }
+
+    /* Shimmer after full bloom */
+    .shimmer .pg {
+      animation: petalBloom .95s cubic-bezier(.34,1.25,.64,1) forwards,
+                 petalShimmer 4s ease-in-out infinite 3.8s;
+    }
+    @keyframes petalShimmer {
+      0%,100%{filter:brightness(1);}
+      50%{filter:brightness(1.12) drop-shadow(0 -3px 14px rgba(245,192,210,.55));}
+    }
+
+    /* ── Bloom text ── */
+    .bloom-text { text-align: center; position: relative; z-index: 5; }
+
+    .bloom-name {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(2.6rem, 10vw, 4.2rem);
+      color: var(--p-pale);
+      letter-spacing: .06em;
+      opacity: 0; transform: translateY(16px);
+      animation: slideUp 1.2s ease forwards 3.3s;
+      text-shadow: 0 0 40px rgba(245,192,210,.45);
+    }
+
+    .bloom-sub {
+      font-size: clamp(.8rem, 2.4vw, .95rem);
+      color: var(--gold);
+      letter-spacing: .48em;
+      text-transform: uppercase;
+      opacity: 0; transform: translateY(10px);
+      animation: slideUp 1s ease forwards 4.0s;
+      margin-top: 8px;
+    }
+
+    .enter-btn {
+      display: inline-block;
+      margin-top: 30px;
+      background: transparent;
+      border: 1px solid rgba(245,192,210,.4);
+      color: var(--p-pale);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(.85rem, 2.5vw, 1rem);
+      letter-spacing: .36em;
+      padding: 13px 38px;
+      cursor: pointer;
+      opacity: 0; transform: translateY(8px);
+      animation: slideUp .9s ease forwards 5.0s;
+      transition: background .35s, border-color .35s, box-shadow .35s;
+      text-transform: uppercase;
+    }
+    .enter-btn:hover {
+      background: rgba(245,192,210,.1);
+      border-color: var(--p-pale);
+      box-shadow: 0 0 22px rgba(245,192,210,.2);
+    }
+
+    @keyframes slideUp { to { opacity:1; transform:translateY(0); } }
+    @keyframes fadeIn  { to { opacity:1; } }
+
+    /* ─────────── SCENE 2 – LETTER ─────────── */
+    #s2 {
+      position: fixed; inset: 0;
+      background: var(--cream);
+      opacity: 0; pointer-events: none;
+      transition: opacity 1.5s ease;
+      z-index: 10;
+      overflow: hidden;
+    }
+    #s2.in { opacity:1; pointer-events:all; }
+
+    /* Decorative noise-grain overlay */
+    #s2::before {
+      content:''; position:absolute; inset:0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none; z-index:0; opacity:.5;
+    }
+
+    /* ── Slides ── */
+    .slides { position:relative; width:100%; height:100%; }
+
+    .slide {
+      position: absolute; inset:0;
+      display: flex; align-items: center; justify-content: center;
+      padding: clamp(24px,6vw,60px) clamp(20px,5vw,60px) 100px;
+      opacity: 0; transform: translateX(60px);
+      transition: opacity .75s ease, transform .75s ease;
+      pointer-events: none; z-index: 1;
+    }
+    .slide.active  { opacity:1; transform:translateX(0);  pointer-events:all; }
+    .slide.leaving { opacity:0; transform:translateX(-60px); pointer-events:none; }
+
+    .slide-inner {
+      max-width: 680px; width: 100%; text-align: center;
+      position: relative; z-index:2;
+    }
+
+    .s-tag {
+      font-size: clamp(.7rem,1.8vw,.82rem);
+      letter-spacing: .5em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 18px;
+    }
+    .deco-line {
+      width: 56px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0 auto 22px;
+    }
+    .s-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.9rem,6vw,3rem);
+      color: var(--brown); line-height: 1.22;
+      margin-bottom: 22px;
+    }
+    .s-title em { color: var(--p-mid); font-style: italic; }
+
+    .s-body {
+      font-size: clamp(1.1rem,2.8vw,1.3rem);
+      color: var(--muted); line-height: 1.85;
+      font-weight: 300;
+    }
+
+    /* Wishes grid */
+    .wishes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px; margin-top: 28px;
+    }
+    .wish-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 26px 16px;
+      box-shadow: 0 4px 24px rgba(160,80,100,.08);
+      border: 1px solid rgba(200,140,160,.12);
+    }
+    .wish-icon { font-size: 1.8rem; margin-bottom: 10px; }
+    .wish-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem; color: var(--brown);
+      margin-bottom: 6px;
+    }
+    .wish-text {
+      font-size: .98rem; color: var(--muted);
+      line-height: 1.5; font-weight:300;
+    }
+
+    /* Timeline */
+    .timeline {
+      display: flex; align-items: center;
+      justify-content: center; gap: 0;
+      margin-top: 32px; flex-wrap: nowrap;
+    }
+    .t-node {
+      text-align: center; flex: 1;
+      max-width: 160px;
+    }
+    .t-circle {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      display: flex; align-items:center; justify-content:center;
+      margin: 0 auto 10px;
+      font-family: 'Playfair Display', serif;
+      font-size: .9rem; color: var(--gold);
+      font-weight: 600;
+    }
+    .t-node:last-child .t-circle {
+      border-style: dashed; opacity:.65;
+    }
+    .t-line {
+      flex: 1; max-width: 60px;
+      height: 1px; background: var(--gold);
+      margin-bottom: 34px; opacity:.5;
+    }
+    .t-label {
+      font-size: .78rem; letter-spacing:.12em;
+      text-transform: uppercase; color: var(--muted);
+    }
+
+    /* Closing quote */
+    .big-quote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.25rem,3.8vw,1.9rem);
+      color: var(--brown); line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .quote-sig {
+      font-size: clamp(.95rem,2.2vw,1.1rem);
+      color: var(--gold); letter-spacing:.08em;
+    }
+
+    /* Slide backgrounds */
+    #sl0 { background: linear-gradient(148deg,#fff9f5,#fdf0f3); }
+    #sl4 { background: linear-gradient(148deg,#fdf6f0,#f5e8ec); }
+
+    /* Decorative corner tulip on slide 0 */
+    .corner-tulip {
+      position: absolute; bottom: 16px; right: 24px;
+      opacity: .08; pointer-events:none;
+      font-size: 7rem; line-height:1;
+      color: var(--p-mid);
+      user-select:none;
+    }
+
+    /* ── Navigation ── */
+    #nav {
+      position: fixed; bottom: 36px; left:50%;
+      transform: translateX(-50%);
+      display: flex; align-items:center; gap:14px;
+      z-index: 50; opacity:0;
+      transition: opacity .6s ease;
+    }
+    #nav.show { opacity:1; }
+
+    .nav-btn {
+      width: 42px; height:42px; border-radius:50%;
+      border: 1px solid rgba(180,90,110,.3);
+      background: transparent;
+      color: var(--p-mid);
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: background .3s, border-color .3s;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .nav-btn:hover {
+      background: rgba(180,90,110,.1);
+      border-color: var(--p-mid);
+    }
+    .nav-btn:disabled { opacity:.25; cursor:default; }
+
+    .dots { display:flex; gap:8px; align-items:center; }
+    .dot {
+      width:7px; height:7px;
+      border-radius:50%;
+      background: rgba(100,40,50,.2);
+      cursor:pointer;
+      transition: all .3s ease;
+    }
+    .dot.on { background: var(--p-mid); width:22px; border-radius:4px; }
+
+    /* ── Falling petals ── */
+    .petal-fall {
+      position: fixed; pointer-events:none;
+      font-size: 1.1rem; opacity:0; z-index:1;
+      animation: fall linear infinite var(--dl,0s);
+      animation-duration: var(--dur, 8s);
+    }
+    @keyframes fall {
+      0%   { opacity:0;   transform: translateY(-30px) rotate(0deg);   }
+      8%   { opacity:.65; }
+      90%  { opacity:.35; }
+      100% { opacity:0;   transform: translateY(105vh) rotate(600deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ SCENE 1: BLOOM ══════════════ -->
+<div id="s1">
+  <div class="bg-radial"></div>
+  <div id="stars"></div>
+  <div id="dust"></div>
+
+  <div class="tulip-wrap" id="tulipWrap">
+    <div class="bloom-halo"></div>
+    <svg class="tulip-svg" viewBox="0 0 200 390" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Stem gradient -->
+        <linearGradient id="gStem" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#2d4a2a"/>
+          <stop offset="100%" stop-color="#507a4a"/>
+        </linearGradient>
+        <!-- Back petal gradient (obj bounding box) -->
+        <linearGradient id="gPB" x1=".5" y1="0" x2=".5" y2="1" gradientUnits="objectBoundingBox">
+          <stop offset="0%" stop-color="#dc8898"/>
+          <stop offset="100%" stop-color="#922840"/>
+        </linearGradient>
+        <!-- Front petal gradient -->
+        <linearGradient id="gPF" x1=".5" y1="0" x2=".5" y2="1" gradientUnits="objectBoundingBox">
+          <stop offset="0%" stop-color="#f8c8d4"/>
+          <stop offset="100%" stop-color="#c86078"/>
+        </linearGradient>
+        <!-- Leaf gradient -->
+        <linearGradient id="gL" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0%" stop-color="#2d4a2a"/>
+          <stop offset="100%" stop-color="#5a8455"/>
+        </linearGradient>
+      </defs>
+
+      <!-- ── STEM ── -->
+      <path class="stem-path"
+        d="M 100 385 C 97 348 104 308 100 228"
+        stroke="url(#gStem)" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+
+      <!-- ── LEAVES ── -->
+      <!-- Left leaf -->
+      <path class="leaf-l"
+        d="M 100 285 C 60 270 28 248 46 228 C 64 240 84 264 100 272 Z"
+        fill="url(#gL)"/>
+      <!-- Right leaf -->
+      <path class="leaf-r"
+        d="M 100 258 C 140 242 170 215 154 196 C 138 208 118 234 100 246 Z"
+        fill="url(#gL)"/>
+
+      <!-- ── BACK PETALS (render first = behind) ── -->
+      <!-- Back-center -->
+      <g class="pg pd1">
+        <path d="M 100 228
+          C 80 213 70 186 74 161
+          C 76 143 87 133 100 131
+          C 113 133 124 143 126 161
+          C 130 186 120 213 100 228 Z"
+          fill="url(#gPB)"/>
+      </g>
+      <!-- Back-left -->
+      <g class="pg pd2">
+        <path d="M 100 228
+          C 78 218 52 202 42 182
+          C 35 164 40 148 54 144
+          C 67 141 80 151 87 167
+          C 93 187 96 212 100 228 Z"
+          fill="url(#gPB)"/>
+      </g>
+      <!-- Back-right -->
+      <g class="pg pd3">
+        <path d="M 100 228
+          C 122 218 148 202 158 182
+          C 165 164 160 148 146 144
+          C 133 141 120 151 113 167
+          C 107 187 104 212 100 228 Z"
+          fill="url(#gPB)"/>
+      </g>
+
+      <!-- ── FRONT PETALS ── -->
+      <!-- Front-left -->
+      <g class="pg pd4">
+        <path d="M 100 228
+          C 82 220 62 205 58 186
+          C 54 168 61 154 74 151
+          C 85 149 93 160 96 176
+          C 98 198 99 217 100 228 Z"
+          fill="url(#gPF)"/>
+      </g>
+      <!-- Front-right -->
+      <g class="pg pd5">
+        <path d="M 100 228
+          C 118 220 138 205 142 186
+          C 146 168 139 154 126 151
+          C 115 149 107 160 104 176
+          C 102 198 101 217 100 228 Z"
+          fill="url(#gPF)"/>
+      </g>
+
+      <!-- ── STAMEN ── -->
+      <g class="stamen-g">
+        <line x1="91"  y1="162" x2="91"  y2="178" stroke="#4a6a28" stroke-width="1.4"/>
+        <line x1="100" y1="157" x2="100" y2="174" stroke="#4a6a28" stroke-width="1.4"/>
+        <line x1="109" y1="162" x2="109" y2="178" stroke="#4a6a28" stroke-width="1.4"/>
+        <ellipse cx="91"  cy="159" rx="4"   ry="5"   fill="#f0d050"/>
+        <ellipse cx="100" cy="154" rx="4.5" ry="5.5" fill="#f8dc5a"/>
+        <ellipse cx="109" cy="159" rx="4"   ry="5"   fill="#f0d050"/>
+      </g>
+    </svg>
+  </div><!-- /tulip-wrap -->
+
+  <!-- Text below tulip -->
+  <div class="bloom-text">
+    <div class="bloom-name">Bryana</div>
+    <div class="bloom-sub">Felices 17 años</div>
+    <button class="enter-btn" id="enterBtn" onclick="enterLetter()">
+      Ver tu carta &nbsp;›
+    </button>
+  </div>
+</div><!-- /s1 -->
+
+
+<!-- ══════════════ SCENE 2: LETTER ══════════════ -->
+<div id="s2">
+  <div id="petals-container"></div>
+
+  <div class="slides">
+
+    <!-- Slide 0 — Portada -->
+    <div class="slide active" id="sl0">
+      <div class="slide-inner">
+        <div class="s-tag">🌷 Una carta especial</div>
+        <div class="deco-line"></div>
+        <h1 class="s-title">Felices <em>17</em>,<br>Bryana</h1>
+        <p class="s-body">
+          Como un tulipán que encuentra su luz,<br>
+          hoy celebras un nuevo ciclo.<br><br>
+          Esta carta es para ti.
+        </p>
+      </div>
+      <div class="corner-tulip">🌷</div>
+    </div>
+
+    <!-- Slide 1 — El paso del tiempo -->
+    <div class="slide" id="sl1">
+      <div class="slide-inner">
+        <div class="s-tag">El paso del tiempo</div>
+        <div class="deco-line"></div>
+        <h2 class="s-title">Para mí sigues siendo<br>esa <em>niña</em> que creció conmigo</h2>
+        <p class="s-body">
+          No te voy a mentir, me cuesta mucho creer que ya estés<br>
+          a nada de los 18.<br><br>
+          Llena de curiosidad y risas, verte crecer<br>
+          es el regalo más grande de mi vida.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 2 — Nuestra historia -->
+    <div class="slide" id="sl2">
+      <div class="slide-inner">
+        <div class="s-tag">Nuestra historia</div>
+        <div class="deco-line"></div>
+        <h2 class="s-title">Aunque a veces<br><em>choquemos</em></h2>
+        <p class="s-body">
+          Aunque a veces no nos digamos todo,<br>
+          quiero que sepas que estoy inmensamente<br>
+          orgulloso de la mujer en la que te estás convirtiendo.<br><br>
+          Tu esencia es única, brillante y llena de fuerza.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 3 — Deseos -->
+    <div class="slide" id="sl3">
+      <div class="slide-inner">
+        <div class="s-tag">Lo que deseo para ti</div>
+        <div class="deco-line"></div>
+        <h2 class="s-title">Tres <em>deseos</em></h2>
+        <div class="wishes">
+          <div class="wish-card">
+            <div class="wish-icon">✦</div>
+            <div class="wish-title">Brillo Propio</div>
+            <div class="wish-text">Que nunca dejes de ser tú misma por nadie.</div>
+          </div>
+          <div class="wish-card">
+            <div class="wish-icon">🌷</div>
+            <div class="wish-title">Amor Infinito</div>
+            <div class="wish-text">Que siempre encuentres paz en tu corazón.</div>
+          </div>
+          <div class="wish-card">
+            <div class="wish-icon">◈</div>
+            <div class="wish-title">Valentía</div>
+            <div class="wish-text">Para perseguir tus sueños más locos.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Slide 4 — Nuestro camino -->
+    <div class="slide" id="sl4">
+      <div class="slide-inner">
+        <div class="s-tag">Nuestro camino juntos</div>
+        <div class="deco-line"></div>
+        <div class="timeline">
+          <div class="t-node">
+            <div class="t-circle">Ayer</div>
+            <div class="t-label">Travesuras<br>y juegos</div>
+          </div>
+          <div class="t-line"></div>
+          <div class="t-node">
+            <div class="t-circle">Hoy</div>
+            <div class="t-label">Tus dulces<br>17</div>
+          </div>
+          <div class="t-line"></div>
+          <div class="t-node">
+            <div class="t-circle">Mañana</div>
+            <div class="t-label">Toda una<br>vida</div>
+          </div>
+        </div>
+        <p class="s-body" style="margin-top:28px; font-size:clamp(.95rem,2.4vw,1.1rem);">
+          Disfruta este último año de "infancia".<br>
+          Es el umbral hacia una nueva aventura.
+        </p>
+      </div>
+    </div>
+
+    <!-- Slide 5 — Cierre -->
+    <div class="slide" id="sl5">
+      <div class="slide-inner">
+        <p class="big-quote">
+          "Aquí voy a estar siempre<br>
+          para cuidarte las espaldas,<br>
+          sin importar cuántos años cumplas."
+        </p>
+        <div class="deco-line"></div>
+        <p class="quote-sig">— Con todo mi corazón, Brandon.</p>
+        <p class="s-body" style="margin-top:28px; font-size:1.15rem;">
+          ¡Te quiero mucho, Bryana! 🌷
+        </p>
+      </div>
+    </div>
+
+  </div><!-- /slides -->
+
+  <!-- Navigation dots + arrows -->
+  <div id="nav">
+    <button class="nav-btn" id="prevBtn" onclick="prevSlide()" disabled>‹</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="nextBtn" onclick="nextSlide()">›</button>
+  </div>
+
+</div><!-- /s2 -->
+
+
+<script>
+  /* ── STARS ── */
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 1.8 + .8;
+    s.style.cssText = `
+      width:${sz}px; height:${sz}px;
+      left:${Math.random()*100}vw; top:${Math.random()*100}vh;
+      --d:${(Math.random()*3+2).toFixed(1)}s;
+      --dl:${(Math.random()*5).toFixed(1)}s;
+      --op:${(Math.random()*.5+.25).toFixed(2)};
+    `;
+    starsEl.appendChild(s);
+  }
+
+  /* ── DUST PARTICLES (float up from tulip) ── */
+  const dustEl = document.getElementById('dust');
+  function spawnDust() {
+    if (!document.getElementById('s1').classList.contains('out')) {
+      const d = document.createElement('div');
+      d.className = 'dust';
+      const sz = Math.random() * 3 + 1.5;
+      d.style.cssText = `
+        width:${sz}px; height:${sz}px;
+        left:${44 + Math.random()*12}vw;
+        top:${28 + Math.random()*22}vh;
+        --dur:${(Math.random()*2+1.5).toFixed(1)}s;
+        --dl:0s;
+        opacity:0;
+      `;
+      dustEl.appendChild(d);
+      setTimeout(() => d.remove(), 3800);
+    }
+  }
+  setInterval(spawnDust, 400);
+
+  /* ── MARK TULIP BLOOMED (enables shimmer) ── */
+  setTimeout(() => document.getElementById('tulipWrap').classList.add('shimmer'), 3200);
+
+  /* ── ENTER LETTER ── */
+  function enterLetter() {
+    document.getElementById('s1').classList.add('out');
+    setTimeout(() => {
+      document.getElementById('s2').classList.add('in');
+      document.getElementById('nav').classList.add('show');
+      buildDots();
+      spawnPetals();
+    }, 900);
+  }
+
+  /* ── SLIDES ── */
+  const TOTAL = 6;
+  let cur = 0;
+
+  function buildDots() {
+    const dotsEl = document.getElementById('dots');
+    for (let i = 0; i < TOTAL; i++) {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' on' : '');
+      d.onclick = () => goTo(i);
+      dotsEl.appendChild(d);
+    }
+  }
+
+  function goTo(n) {
+    if (n === cur) return;
+    const slides = document.querySelectorAll('.slide');
+    const dotEls = document.querySelectorAll('.dot');
+    slides[cur].classList.remove('active');
+    slides[cur].classList.add('leaving');
+    setTimeout(() => slides[cur].classList.remove('leaving'), 800);
+    cur = n;
+    slides[cur].classList.add('active');
+    dotEls.forEach((d, i) => d.classList.toggle('on', i === cur));
+    document.getElementById('prevBtn').disabled = cur === 0;
+    document.getElementById('nextBtn').disabled = cur === TOTAL - 1;
+  }
+
+  function nextSlide() { if (cur < TOTAL-1) goTo(cur+1); }
+  function prevSlide() { if (cur > 0) goTo(cur-1); }
+
+  document.addEventListener('keydown', e => {
+    if (document.getElementById('s2').classList.contains('in')) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextSlide();
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   prevSlide();
+    }
+  });
+
+  let tx = 0;
+  document.addEventListener('touchstart', e => { tx = e.changedTouches[0].clientX; }, {passive:true});
+  document.addEventListener('touchend',   e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 55) dx < 0 ? nextSlide() : prevSlide();
+  });
+
+  /* ── FALLING PETALS ── */
+  function spawnPetals() {
+    const c = document.getElementById('petals-container');
+    const shapes = ['🌷','🌸','✿','·','·'];
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal-fall';
+      p.textContent = shapes[Math.floor(Math.random()*shapes.length)];
+      p.style.cssText = `
+        left:${Math.random()*100}vw;
+        font-size:${(Math.random()*.7+.7).toFixed(1)}rem;
+        --dur:${(Math.random()*7+7).toFixed(1)}s;
+        --dl:${(Math.random()*10).toFixed(1)}s;
+      `;
+      c.appendChild(p);
+    }
+  }
+</script>
+</body>
+</html>
